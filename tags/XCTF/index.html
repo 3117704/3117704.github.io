@@ -382,13 +382,7 @@
     </ul>
     
     <p>
-        <span id="busuanzi_container_site_pv">
-            <span id="busuanzi_value_site_pv"></span>PV
-        </span>
-        <span id="busuanzi_container_site_uv">
-            <span id="busuanzi_value_site_uv"></span>UV
-        </span>
-        Created By <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a>  Theme <a target="_blank" rel="noopener" href="https://github.com/aircloud/hexo-theme-aircloud">AirCloud</a></p>
+            Created By <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a>  Theme <a target="_blank" rel="noopener" href="https://github.com/aircloud/hexo-theme-aircloud">AirCloud</a></p>
 </footer>
 
 
@@ -402,18 +396,42 @@
     window.hexo_root = "/"
     window.isPost = false
 </script>
-<script src="https://cdn.bootcss.com/jquery/3.3.1/jquery.min.js"></script>
 
 <script src="/js/index.js"></script>
 
 
-<script src="/js/theme.js"></script>
-
-<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 
 
 
 
 
 
+<script>
+    // Theme switch: light / dark with localStorage persistence.
+    // Inlined instead of an external file so the toggle keeps working even if
+    // js/theme.js is unavailable, blocked, or the site is served from a subpath.
+    (function () {
+        var button = document.getElementById('theme-toggle');
+        if (!button) return;
+
+        function apply(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            var label = theme === 'dark' ? '切换为浅色主题' : '切换为深色主题';
+            button.setAttribute('aria-label', label);
+            button.setAttribute('title', label);
+        }
+
+        apply(document.documentElement.getAttribute('data-theme') || 'dark');
+
+        button.addEventListener('click', function () {
+            var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            try {
+                localStorage.setItem('theme.v2', next);
+            } catch (e) {
+                // private mode / disabled storage: theme still applies for this page
+            }
+            apply(next);
+        });
+    })();
+</script>
 </html>

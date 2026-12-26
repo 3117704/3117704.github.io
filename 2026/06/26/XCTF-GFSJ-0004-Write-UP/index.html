@@ -185,9 +185,6 @@
         
         
         </span>
-        <span class="attr">访问：<span id="busuanzi_value_page_pv"></span>
-</span>
-</span>
     </div>
     <div class="post-content ">
         <h3 id="XCTF-GFSJ-0004-Write-UP"><a href="#XCTF-GFSJ-0004-Write-UP" class="headerlink" title="XCTF GFSJ 0004 Write UP"></a>XCTF GFSJ 0004 Write UP</h3><h5 id="文件信息"><a href="#文件信息" class="headerlink" title="文件信息"></a>文件信息</h5><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">PE32</span><br><span class="line">    Operation system: Windows (95) [I386, 32-bit, Console]</span><br><span class="line">    Linker: Microsoft Linker (5.12.8034)</span><br><span class="line">    Compiler: Microsoft Visual C/C++ (12.00.9782) [C]</span><br><span class="line">    Language: C</span><br><span class="line">    Debug data: Records [codeview]</span><br><span class="line">    (Heur) Debug data: Contains [Absolute PDB path]</span><br><span class="line">    Overlay: Binary [Offset = 0x0004b000, Size = 0x5b]</span><br><span class="line">        Data: PDB 2.0 file link</span><br></pre></td></tr></table></figure>
@@ -228,13 +225,7 @@
     </ul>
     
     <p>
-        <span id="busuanzi_container_site_pv">
-            <span id="busuanzi_value_site_pv"></span>PV
-        </span>
-        <span id="busuanzi_container_site_uv">
-            <span id="busuanzi_value_site_uv"></span>UV
-        </span>
-        Created By <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a>  Theme <a target="_blank" rel="noopener" href="https://github.com/aircloud/hexo-theme-aircloud">AirCloud</a></p>
+            Created By <a target="_blank" rel="noopener" href="https://hexo.io/">Hexo</a>  Theme <a target="_blank" rel="noopener" href="https://github.com/aircloud/hexo-theme-aircloud">AirCloud</a></p>
 </footer>
 
 
@@ -248,18 +239,42 @@
     window.hexo_root = "/"
     window.isPost = true
 </script>
-<script src="https://cdn.bootcss.com/jquery/3.3.1/jquery.min.js"></script>
 
 <script src="/js/index.js"></script>
 
 
-<script src="/js/theme.js"></script>
-
-<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 
 
 
 
 
 
+<script>
+    // Theme switch: light / dark with localStorage persistence.
+    // Inlined instead of an external file so the toggle keeps working even if
+    // js/theme.js is unavailable, blocked, or the site is served from a subpath.
+    (function () {
+        var button = document.getElementById('theme-toggle');
+        if (!button) return;
+
+        function apply(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            var label = theme === 'dark' ? '切换为浅色主题' : '切换为深色主题';
+            button.setAttribute('aria-label', label);
+            button.setAttribute('title', label);
+        }
+
+        apply(document.documentElement.getAttribute('data-theme') || 'dark');
+
+        button.addEventListener('click', function () {
+            var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            try {
+                localStorage.setItem('theme.v2', next);
+            } catch (e) {
+                // private mode / disabled storage: theme still applies for this page
+            }
+            apply(next);
+        });
+    })();
+</script>
 </html>

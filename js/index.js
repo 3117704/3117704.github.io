@@ -23,16 +23,19 @@ window.onresize = () => {
 // Nav switch function on mobile
 /*****************************************************************************/
 const navToggle = document.getElementById('site-nav-toggle');
-navToggle.addEventListener('click', () => {
-    let aboutContent = document.getElementById('nav-content')
-    if (!aboutContent.classList.contains('show-block')) {
-        aboutContent.classList.add('show-block');
-        aboutContent.classList.remove('hide-block')
-    } else {
-        aboutContent.classList.add('hide-block')
-        aboutContent.classList.remove('show-block');
-    }
-})
+if (navToggle) {
+    navToggle.addEventListener('click', () => {
+        const aboutContent = document.getElementById('nav-content')
+        if (!aboutContent) return
+        if (!aboutContent.classList.contains('show-block')) {
+            aboutContent.classList.add('show-block');
+            aboutContent.classList.remove('hide-block')
+        } else {
+            aboutContent.classList.add('hide-block')
+            aboutContent.classList.remove('show-block')
+        }
+    })
+}
 
 
 // global search
@@ -46,36 +49,47 @@ const escSearch = document.getElementById('esc-search')
 const bgSearch = document.getElementById('search-bg')
 const beginSearch = document.getElementById('begin-search')
 
-searchField.addEventListener('mousewheel',(e) => {
-    // e.preventDefault()
-    e.stopPropagation()
-    return false
-}, false)
+if (searchField) {
+    searchField.addEventListener('mousewheel',(e) => {
+        // e.preventDefault()
+        e.stopPropagation()
+        return false
+    }, false)
+}
 
 var searchJson;
 var pendingKeyword = "";
 var caseSensitive = false
 
-searchButton.addEventListener('click', () => {
-    search()
-});
+if (searchButton) {
+    searchButton.addEventListener('click', () => {
+        search()
+    });
+}
 
-escSearch.addEventListener('click',() => {
-    hideSearchField()
-})
+if (escSearch) {
+    escSearch.addEventListener('click',() => {
+        hideSearchField()
+    })
+}
 
-bgSearch.addEventListener('click',() => {
-    hideSearchField()
-})
+if (bgSearch) {
+    bgSearch.addEventListener('click',() => {
+        hideSearchField()
+    })
+}
 
-beginSearch.addEventListener('click',() => {
-    let keyword = searchInput.value;
-    if(keyword){
-        searchFromKeyWord(keyword)
-    }
-})
+if (beginSearch) {
+    beginSearch.addEventListener('click',() => {
+        let keyword = searchInput.value;
+        if(keyword){
+            searchFromKeyWord(keyword)
+        }
+    })
+}
 
 function toggleSeachField(){
+    if (!searchField) return;
     if (!searchField.classList.contains('show-flex-fade')) {
         showSearchField()
     } else {
@@ -84,6 +98,7 @@ function toggleSeachField(){
 }
 
 function showSearchField() {
+    if (!searchInput || !searchField) return;
     searchInput.focus()
     searchField.classList.add('show-flex-fade');
     searchField.classList.remove('hide-flex-fade');
@@ -91,11 +106,17 @@ function showSearchField() {
 
 function hideSearchField(){
     window.onkeydown = null;
+    if (!searchField) return;
     searchField.classList.add('hide-flex-fade');
     searchField.classList.remove('show-flex-fade');
 }
 
+function escapeRegExp(text) {
+    return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+}
+
 function searchFromKeyWord(keyword = ""){
+    if (!searchResultContainer) return;
     let result = [];
 
     let sildeWindowSize = 100;
@@ -131,10 +152,12 @@ function searchFromKeyWord(keyword = ""){
 
                 let lastend = 0
 
-                while(lowerContent.indexOf(handleKeyword) !== -1){
+                let snippetCount = 0;
+                while(lowerContent.indexOf(handleKeyword) !== -1 && snippetCount < 3){
+                    snippetCount++;
                     let begin = lowerContent.indexOf(handleKeyword) - sildeWindowSize / 2 < 0 ? 0 : lowerContent.indexOf(handleKeyword) - sildeWindowSize / 2
                     let end = begin + sildeWindowSize;
-                    let reg = caseSensitive ?  new RegExp('('+keyword+')','g') :  new RegExp('('+keyword+')','ig')
+                    let reg = caseSensitive ?  new RegExp('('+escapeRegExp(keyword)+')','g') :  new RegExp('('+escapeRegExp(keyword)+')','ig')
                     resultItem.content.push("..." + content.slice(lastend + begin, lastend + end).replace(reg, "<span class='red'>$1</span>") + "...")
                     lowerContent = lowerContent.slice(end, lowerContent.length)
                     lastend += end
@@ -178,53 +201,67 @@ function searchFromKeyWord(keyword = ""){
 }
 
 function search(){
+    if (!searchField || !searchInput || !searchResultContainer) return;
 
     toggleSeachField()
 
     window.onkeydown = (e) => {
-        if (e.which === 27) {
-            /** 这里编写当ESC按下时的处理逻辑！ */
+        if (e.key === "Escape") {
             toggleSeachField()
-        } else if(e.which === 13){
-            // 回车按下
+        } else if (e.key === "Enter") {
             let keyword = searchInput.value;
-            if(keyword){
+            if (keyword) {
                 searchFromKeyWord(keyword)
             }
         }
     }
 
-
-    if(!searchJson){
-            let isXml = true;
-        let search_path = window.hexo_search_path;
+    if (!searchJson) {
+        let isXml = true;
+        let search_path = window.hexo_search_path || "";
         if (search_path.length === 0) {
             search_path = "search.xml";
         } else if (/json$/i.test(search_path)) {
             isXml = false;
         }
-        let path = window.hexo_root+ search_path;
-        $.ajax({
-            url: path,
-            dataType: isXml ? "xml" : "json",
-            async: true,
-            success: function (res) {
-                            searchJson = isXml ? $("entry", res).map(function() {
-                                return {
-                                    title: $("title", this).text(),
-                                    content: $("content", this).text(),
-                                    url: $("url", this).text()
-                                };
-                            }).get() : res;
-                            if (pendingKeyword) {
-                                let keywordToRun = pendingKeyword;
-                                pendingKeyword = "";
-                                searchFromKeyWord(keywordToRun);
-                            }
-                        }
-                    });
-    }
+        let path = (window.hexo_root || "/") + search_path;
 
+        fetch(path, { credentials: "same-origin" })
+            .then(function (response) {
+                if (!response.ok) throw new Error("HTTP " + response.status);
+                return isXml ? response.text() : response.json();
+            })
+            .then(function (res) {
+                if (isXml) {
+                    var doc = new DOMParser().parseFromString(res, "application/xml");
+                    if (!doc || doc.getElementsByTagName("parsererror").length) throw new Error("invalid XML");
+                    searchJson = Array.prototype.map.call(doc.getElementsByTagName("entry"), function (entry) {
+                        var title = entry.getElementsByTagName("title")[0];
+                        var content = entry.getElementsByTagName("content")[0];
+                        var url = entry.getElementsByTagName("url")[0] || entry.getElementsByTagName("link")[0];
+                        return {
+                            title: title ? title.textContent : "",
+                            content: content ? content.textContent : "",
+                            url: url ? (url.tagName.toLowerCase() === "link" ? url.getAttribute("href") : url.textContent) : ""
+                        };
+                    });
+                } else {
+                    searchJson = res;
+                }
+                if (pendingKeyword) {
+                    let keywordToRun = pendingKeyword;
+                    pendingKeyword = "";
+                    searchFromKeyWord(keywordToRun);
+                }
+            })
+            .catch(function (err) {
+                searchJson = null;
+                searchResultContainer.innerHTML = '<div class="no-search-result"></div>';
+                let p = document.createElement("div");
+                p.textContent = "搜索索引加载失败：" + (err && err.message ? err.message : err) + "（请检查 search.xml 是否已部署）";
+                searchResultContainer.appendChild(p);
+            });
+    }
 }
 
 // directory function in post pages
